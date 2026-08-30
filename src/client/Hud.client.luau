@@ -4,12 +4,10 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local player = Players.LocalPlayer
 local PetTS = ReplicatedStorage:WaitForChild("PetTS")
-local Config = require(PetTS:WaitForChild("Config"))
 
 -- Simple HUD frame.
 local ScreenGui = Instance.new("ScreenGui")
@@ -24,18 +22,21 @@ statsLabel.BackgroundTransparency = 0.6
 statsLabel.Parent = ScreenGui
 
 local function refreshStats()
-	local leaderstats = player:WaitForChild("leaderstats")
-	local strength = leaderstats:WaitForChild("Strength")
-	local coins = leaderstats:WaitForChild("Coins")
-	local mult = leaderstats:WaitForChild("ActiveMultiplier")
-	statsLabel.Text = string.format(
-		"Strength: %d   |   Coins: %d   |   x%d",
-		strength.Value, coins.Value, mult.Value
-	)
+	local leaderstats = player:FindFirstChild("leaderstats")
+	if not leaderstats then return end
+	local strength = leaderstats:FindFirstChild("Strength")
+	local coins = leaderstats:FindFirstChild("Coins")
+	local mult = leaderstats:FindFirstChild("ActiveMultiplier")
+	if strength and coins and mult then
+		statsLabel.Text = string.format(
+			"Strength: %d   |   Coins: %d   |   x%d",
+			strength.Value, coins.Value, mult.Value
+		)
+	end
 end
 
-leaderstats changed via signals
-local leaderstats = player:WaitForChild("leaderstats", 5)
+-- Headless-safe: only attach to leaderstats when they exist (server may not be live in preview).
+local leaderstats = player:FindFirstChild("leaderstats")
 if leaderstats then
 	for _, child in leaderstats:GetChildren() do
 		if child:IsA("IntValue") then
@@ -48,10 +49,8 @@ end
 -- Keybindings:
 --   F  -> lift the currently selected weight rack
 --   G  -> hatch the currently selected egg (only if you can afford it)
---   Clicking a highlighted gate triggers EnterGate with that gate id.
-local liftRemote = PetTS:WaitForChild("LiftWeight")
-local hatchRemote = PetTS:WaitForChild("HatchEgg")
-local gateRemote = PetTS:WaitForChild("EnterGate")
+local liftRemote = PetTS:FindFirstChild("LiftWeight")
+local hatchRemote = PetTS:FindFirstChild("HatchEgg")
 
 local selectedRack = 1
 local selectedEgg = 1
@@ -60,11 +59,13 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	if processed then return end
 	local key = input.KeyCode
 	if key == Enum.KeyCode.F then
-		liftRemote:InvokeServer(selectedRack)
+		if liftRemote then liftRemote:InvokeServer(selectedRack) end
 	elseif key == Enum.KeyCode.G then
-		local result = hatchRemote:InvokeServer(selectedEgg)
-		if result and result.name then
-			statsLabel.Text = statsLabel.Text .. "\nHatched: " .. result.name .. " (" .. result.rarity .. ")"
+		if hatchRemote then
+			local result = hatchRemote:InvokeServer(selectedEgg)
+			if result and result.name then
+				statsLabel.Text = statsLabel.Text .. "\nHatched: " .. result.name .. " (" .. result.rarity .. ")"
+			end
 		end
 	end
 end)
