@@ -1,0 +1,35 @@
+{
+  "name": "PetTrainingSimulator.playtest",
+  "description": "Manual playtest checklist for the Pet Training Simulator.",
+  "phase": "ROJO_LOCAL_REQUIRED",
+  "requirements": [
+    "Run `rojo build default.project.json -o build.rbxlx` on a governed local Windows worker",
+    "Open build.rbxlx in Roblox Studio and press Play (server + client)",
+    "Confirm the three founder mechanics behave before treating this as playable"
+  ],
+  "mechanics": {
+    "lifting_weights": {
+      "pass": {
+        "press F on a rack -> Strength and Coins both increase",
+        "heavier racks (2/3) produce higher coin output than rack 1",
+        "ActiveMultiplier scales both Strength gain and Coins"
+      }
+    },
+    "pet_eggs": {
+      "pass": {
+        "press G on Basic/Rare/Mythic egg",
+        "Coins deduct by egg price when affordable; no change when not affordable",
+        "a pet tag appears under leaderstats.Pets with a rarity label"
+      }
+    },
+    "multiplier_gates": {
+      "pass": {
+        "entering a higher gate raises ActiveMultiplier",
+        "ActiveMultiplier never decreases when re-entering a lower gate",
+        "gains after the gate multiply accordingly"
+      }
+    }
+  },
+  "status": "NOT_PLAYABLE_PENDING_LOCAL_STUDIO",
+  "note": "Cloud generation validated deterministic artifact only. Roblox game must be built + playtested in Studio on the governed local worker before claiming production-ready."
+}
